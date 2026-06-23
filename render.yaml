@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: carteira-sinqia
+    runtime: python
+    # Instala dependências Python + Chromium para o Playwright
+    buildCommand: |
+      pip install -r requirements.txt &&
+      python -m playwright install chromium --with-deps
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # Disco persistente — mantém o banco SQLite e os CSVs entre deploys
+    disk:
+      name: dados
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      - key: SINQIA_USUARIO
+        sync: false          # preencher manualmente no dashboard do Render
+      - key: SINQIA_SENHA
+        sync: false
+      - key: GCHAT_WEBHOOK_URL
+        sync: false          # opcional — deixe vazio se não usar
+      - key: DATA_DIR
+        value: ./data
+      - key: DATABASE_URL
+        value: sqlite:///./data/dados.db
